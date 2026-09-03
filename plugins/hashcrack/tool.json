@@ -1,0 +1,20 @@
+{
+  "id": "hashcrack",
+  "name": "Hash Cracker (dictionary)",
+  "category": "Credential",
+  "description": "Hash-and-compare dictionary attack. Demonstrates stdin-driven (input()) scripts.",
+  "version": "1.0",
+  "runner": "python",
+  "entry": "hash_crack.py",
+  "defaultExecutor": "local",
+  "tags": ["password", "hash", "dictionary", "crack"],
+  "parameters": [
+    { "key": "algo", "type": "Choice", "label": "Algorithm", "required": true,
+      "options": ["md5", "sha1", "sha256", "sha512"], "default": "md5" },
+    { "key": "wordlist", "type": "Wordlist", "label": "Wordlist (SQL or path)", "required": true },
+    { "key": "hash", "type": "Text", "label": "Hash to crack", "required": true }
+  ],
+  "argTemplate": [],
+  "stdinPrompts": ["algo", "wordlist", "hash"],
+  "findingRegex": "Found cleartext password!\\s*(?<pw>.+)"
+}

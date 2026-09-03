@@ -1,0 +1,19 @@
+## .NET
+bin/
+obj/
+*.user
+.vs/
+## App secrets (connection strings, SSH creds) - NEVER commit
+appsettings.local.json
+secrets/
+*.secret
+## Scan output / evidence
+artifacts/
+reports/out/
+## Python
+__pycache__/
+*.pyc
+.venv/
+
+## Installer build output
+dist/

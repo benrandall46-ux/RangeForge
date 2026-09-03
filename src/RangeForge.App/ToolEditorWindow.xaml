@@ -1,0 +1,187 @@
+<Window x:Class="RangeForge.App.ToolEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add / Import Tool" Height="770" Width="1080" Icon="Assets/rangeforge.ico"
+        WindowStartupLocation="CenterOwner"
+        Background="#0F1420" TextElement.Foreground="#F1F5FB"
+        FontFamily="Segoe UI" FontSize="14">
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#233047"/>
+            <Setter Property="Foreground" Value="#F1F5FB"/>
+            <Setter Property="BorderBrush" Value="#3A4A63"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="CaretBrush" Value="#F1F5FB"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Foreground" Value="#141922"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#F1F5FB"/>
+            <Setter Property="Margin" Value="0,8,0,2"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#C0392B"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <!-- Readable DataGrid on the dark theme -->
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#2A3750"/>
+            <Setter Property="Foreground" Value="#F1F5FB"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderBrush" Value="#3A4A63"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Setter Property="Foreground" Value="#F1F5FB"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#33507A"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="16">
+        <TextBlock x:Name="HeaderTitle" DockPanel.Dock="Top" Text="Register your own script as a tool"
+                   FontSize="17" FontWeight="Bold" Margin="0,0,0,2"/>
+        <TextBlock DockPanel.Dock="Top" Foreground="#AEBBD0" Margin="0,0,0,8"
+                   Text="Pick a file, then Detect parameters to auto-fill the fields. RangeForge copies the script into plugins/&lt;id&gt;/ and writes tool.json."/>
+
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
+            <Button x:Name="SaveButton" Content="Save Tool" Click="Save_Click"/>
+            <Button Content="Cancel" Click="Cancel_Click" Background="#34404F"/>
+            <TextBlock x:Name="ErrorText" Foreground="#FF6B6B" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </StackPanel>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*" MinWidth="520"/>
+                <ColumnDefinition Width="6"/>
+                <ColumnDefinition Width="1*" MinWidth="320"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== LEFT: details + parameters ===== -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,4,0">
+                <StackPanel>
+                    <TextBlock Text="Script / binary file *"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="FileBox" Grid.Column="0" Margin="0,0,8,0"/>
+                        <Button x:Name="BrowseButton" Grid.Column="1" Content="Browse…" Click="Browse_Click" Background="#34404F" Margin="0"/>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Id *  (letters/numbers/-/_)"/>
+                            <TextBox x:Name="IdBox"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Display name *"/>
+                            <TextBox x:Name="NameBox"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                            <TextBlock Text="Category (group)"/>
+                            <ComboBox x:Name="CategoryCombo">
+                                <ComboBoxItem Content="Recon"/><ComboBoxItem Content="Network"/>
+                                <ComboBoxItem Content="Web"/><ComboBoxItem Content="Credential"/>
+                                <ComboBoxItem Content="PostEx"/><ComboBoxItem Content="Utility" IsSelected="True"/>
+                                <ComboBoxItem Content="Reporting"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,8,0">
+                            <TextBlock Text="Runner"/>
+                            <ComboBox x:Name="RunnerCombo">
+                                <ComboBoxItem Content="python" IsSelected="True"/>
+                                <ComboBoxItem Content="binary"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="0,0,8,0">
+                            <TextBlock Text="Default run on"/>
+                            <ComboBox x:Name="ExecutorCombo">
+                                <ComboBoxItem Content="local" IsSelected="True"/>
+                                <ComboBoxItem Content="kali"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3">
+                            <TextBlock Text="Version"/>
+                            <TextBox x:Name="VersionBox" Text="1.0" Width="60"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Tags  (comma-separated, searchable)"/>
+                    <TextBox x:Name="TagsBox"/>
+
+                    <TextBlock Text="Description"/>
+                    <TextBox x:Name="DescBox"/>
+
+                    <DockPanel Margin="0,10,0,2">
+                        <Button DockPanel.Dock="Right" Content="⟳ Detect parameters" Click="Detect_Click"
+                                Background="#1F6F43" Margin="0"/>
+                        <TextBlock Text="Parameters  (each becomes a form field)" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Foreground="#AEBBD0" Margin="0,0,0,4"
+                               Text="Type: Text, Number, Bool, Choice, FilePath, Target, PortSpec, Secret, Multiline. Exactly one 'Target' gets scope-checked. Choice options separated by |."/>
+                    <DataGrid x:Name="ParamGrid" AutoGenerateColumns="False" CanUserAddRows="True"
+                              Height="180" FontSize="13" MinRowHeight="26"
+                              Background="#121A28" Foreground="#F1F5FB"
+                              RowBackground="#121A28" AlternatingRowBackground="#182234"
+                              BorderBrush="#2C3444" HeadersVisibility="Column" GridLinesVisibility="All"
+                              VerticalGridLinesBrush="#2C3444" HorizontalGridLinesBrush="#2C3444">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Key" Binding="{Binding Key}" Width="120"/>
+                            <DataGridTextColumn Header="Label" Binding="{Binding Label}" Width="160"/>
+                            <DataGridComboBoxColumn x:Name="TypeColumn" Header="Type"
+                                                    SelectedItemBinding="{Binding Type}" Width="110"/>
+                            <DataGridCheckBoxColumn Header="Req" Binding="{Binding Required}" Width="46"/>
+                            <DataGridTextColumn Header="Default" Binding="{Binding Default}" Width="90"/>
+                            <DataGridTextColumn Header="Options (a|b|c)" Binding="{Binding Options}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Text="Arg template  (how form values become CLI args; use {{key}})"/>
+                    <TextBox x:Name="ArgTemplateBox"/>
+                    <TextBlock Foreground="#AEBBD0" Text="e.g.  --target {{target}} -p {{ports}} --timeout {{timeout}}"/>
+
+                    <TextBlock Text="Stdin prompts  (param keys fed to input() prompts, in order)"/>
+                    <TextBox x:Name="StdinBox"/>
+
+                    <TextBlock Text="Finding regex  (optional; a match becomes an Info finding)"/>
+                    <TextBox x:Name="FindingRegexBox"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#2C3444"/>
+
+            <!-- ===== RIGHT: script, always visible ===== -->
+            <DockPanel Grid.Column="2" Margin="4,0,0,0">
+                <TextBlock DockPanel.Dock="Top" x:Name="ScriptHint" Foreground="#AEBBD0"
+                           Text="Script (loads when you pick a file). Edits are saved back on Save."/>
+                <TextBox x:Name="ScriptBox" FontFamily="Consolas" FontSize="13"
+                         AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         Background="#0A0E16"/>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

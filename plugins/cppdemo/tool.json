@@ -1,0 +1,18 @@
+{
+  "id": "cppdemo",
+  "name": "C++ Demo Module",
+  "category": "Utility",
+  "description": "Example native C/C++ module loaded via the cpp-dll runner (in-process).",
+  "version": "1.0",
+  "runner": "cpp-dll",
+  "entry": "rangeforge_demo.dll",
+  "export": "rangeforge_run",
+  "defaultExecutor": "local",
+  "tags": ["cpp", "native", "demo"],
+  "parameters": [
+    { "key": "target", "type": "Text", "label": "Any text", "default": "hello" }
+  ],
+  "argTemplate": [],
+  "stdinPrompts": [],
+  "findingRegex": "got (?<n>\\d+) bytes"
+}

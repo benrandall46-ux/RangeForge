@@ -1,0 +1,12 @@
+{
+  "Id": "arp_spoof",
+  "Name": "arp_spoof",
+  "Category": "Utility",
+  "Version": "1.0",
+  "Runner": "python",
+  "Entry": "arp_spoof.py",
+  "DefaultExecutor": "local",
+  "Parameters": [],
+  "ArgTemplate": [],
+  "StdinPrompts": []
+}

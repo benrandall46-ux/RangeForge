@@ -1,0 +1,21 @@
+{
+  "id": "portscan",
+  "name": "Python Port Scanner",
+  "category": "Network",
+  "description": "Threaded TCP connect scanner. Your THM script, parameterized.",
+  "version": "1.0",
+  "runner": "python",
+  "entry": "portscan.py",
+  "defaultExecutor": "kali",
+  "tags": ["recon", "port", "scan", "tcp", "quick"],
+  "parameters": [
+    { "key": "target",  "type": "Target",  "label": "Target IP/host", "required": true },
+    { "key": "ports",   "type": "PortSpec","label": "Ports", "default": "1-1024",
+      "help": "80,443 | 1-1024 | - (all)" },
+    { "key": "timeout", "type": "Number",  "label": "Timeout (s)", "default": "0.5" },
+    { "key": "threads", "type": "Number",  "label": "Threads", "default": "100" }
+  ],
+  "argTemplate": ["--target", "{{target}}", "-p", "{{ports}}", "--timeout", "{{timeout}}", "--threads", "{{threads}}"],
+  "stdinPrompts": [],
+  "findingRegex": "Open Ports are:\\s*\\[(?<ports>[^\\]]*)\\]"
+}
