@@ -25,6 +25,9 @@ public sealed class ToolRegistry
         _tools.Add(new CredSprayTool());
         _tools.Add(new GvmScanTool());
         _tools.Add(new IpIntelTool());
+        _tools.Add(new DomainIntelTool());
+        _tools.Add(new WaybackTool());
+        _tools.Add(new DorkGeneratorTool());
     }
 
     /// <summary>Scan a plugins root for manifests. Skips (and reports) bad manifests.</summary>
