@@ -32,6 +32,11 @@ public sealed class ToolRegistry
         _tools.Add(new HarvesterTool());
         _tools.Add(new MaigretTool());
         _tools.Add(new MetadataTool());
+        _tools.Add(new BreachCheckTool());
+        _tools.Add(new CryptoAddressTool());
+        _tools.Add(new AsnRangeTool());
+        _tools.Add(new GeoIpBatchTool());
+        _tools.Add(new PhoneLookupTool());
     }
 
     /// <summary>Scan a plugins root for manifests. Skips (and reports) bad manifests.</summary>
