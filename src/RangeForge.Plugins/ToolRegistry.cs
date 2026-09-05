@@ -28,6 +28,10 @@ public sealed class ToolRegistry
         _tools.Add(new DomainIntelTool());
         _tools.Add(new WaybackTool());
         _tools.Add(new DorkGeneratorTool());
+        _tools.Add(new HoleheTool());
+        _tools.Add(new HarvesterTool());
+        _tools.Add(new MaigretTool());
+        _tools.Add(new MetadataTool());
     }
 
     /// <summary>Scan a plugins root for manifests. Skips (and reports) bad manifests.</summary>
