@@ -19,6 +19,10 @@ in MS SQL and turned into reports.
   (Settings ▸ GPU acceleration; CUDA-aware `hashcat -d`). Local cracking needs `hashcat.exe` on PATH.
 - **Reporting** — findings stored in SQL; engagement-wide OSCP reports in **HTML, PDF, and native
   Word (.docx)** with heading styles, a table of contents, page numbers, and embedded evidence.
+- **OSINT suite** — passive, scope-exempt open-source intel: IP/domain/DNS/RDAP, crt.sh subdomains,
+  Wayback URLs, Google dorks, free Shodan-InternetDB exposure, email breach/account discovery
+  (Holehe), theHarvester, Maigret, exiftool metadata, crypto/ASN/GeoIP/phone — plus a Maltego-style
+  **entity graph**, a **GeoIP map**, and Maltego CE export.
 - **Burp-style toolset** — Proxy, Repeater, Intruder, Decoder, Comparer, Sequencer; plus BeEF hooking.
 - **Workspace** — targets, notes, loot (with cross-target search), evidence screenshots, scan
   diffing, engagement export/import, desktop notifications, and SQL-stored wordlists (+ SecLists fetch).

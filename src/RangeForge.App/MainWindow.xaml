@@ -540,6 +540,28 @@
                             </DataGrid.Columns>
                         </DataGrid>
 
+                        <TextBlock Text="OSINT API keys (optional)" FontSize="15" FontWeight="Bold" Margin="0,22,0,8"/>
+                        <TextBlock Text="All OSINT tools work with no keys. These optional free-tier keys unlock extra sources (stored DPAPI-encrypted, never committed)."
+                                   Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="numverify (phone)"/><TextBox x:Name="OsintNumverifyBox"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Shodan"/><TextBox x:Name="OsintShodanBox"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                <TextBlock Text="Censys API ID"/><TextBox x:Name="OsintCensysIdBox"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Censys API secret"/><TextBox x:Name="OsintCensysSecretBox"/>
+                            </StackPanel>
+                        </Grid>
+
                         <TextBlock Text="Updates" FontSize="15" FontWeight="Bold" Margin="0,22,0,8"/>
                         <TextBlock Text="Update manifest URL or file/UNC path (JSON: version/url/notes)"/>
                         <TextBox x:Name="UpdateSourceBox"/>

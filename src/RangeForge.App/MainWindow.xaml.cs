@@ -505,6 +505,10 @@ public partial class MainWindow : Window
         UpdateSourceBox.Text = _cfg.UpdateSource;
         RefreshHostsGrid();
         PopulateExecutorCombo();
+        OsintNumverifyBox.Text = _cfg.OsintKeys.GetValueOrDefault("numverify", "");
+        OsintShodanBox.Text = _cfg.OsintKeys.GetValueOrDefault("shodan", "");
+        OsintCensysIdBox.Text = _cfg.OsintKeys.GetValueOrDefault("censys_id", "");
+        OsintCensysSecretBox.Text = _cfg.OsintKeys.GetValueOrDefault("censys_secret", "");
         _gpuCudaMode = _cfg.GpuIgnoreOpenCL;
         GpuStatus.Text = string.IsNullOrWhiteSpace(_cfg.SelectedGpuIds)
             ? "No GPUs selected — click Detect GPUs."
@@ -520,6 +524,12 @@ public partial class MainWindow : Window
         _cfg.SqlPassword = SqlPassBox.Password;
         _cfg.RemotePluginRoot = string.IsNullOrWhiteSpace(RemoteRootBox.Text) ? "~/rangeforge" : RemoteRootBox.Text.Trim();
         _cfg.UpdateSource = UpdateSourceBox.Text.Trim();
+
+        void SetKey(string k, string v) { if (string.IsNullOrWhiteSpace(v)) _cfg.OsintKeys.Remove(k); else _cfg.OsintKeys[k] = v.Trim(); }
+        SetKey("numverify", OsintNumverifyBox.Text);
+        SetKey("shodan", OsintShodanBox.Text);
+        SetKey("censys_id", OsintCensysIdBox.Text);
+        SetKey("censys_secret", OsintCensysSecretBox.Text);
 
         // GPU selection: only overwrite once a detection has populated the grid this session.
         GpuGrid.CommitEdit(DataGridEditingUnit.Row, true);

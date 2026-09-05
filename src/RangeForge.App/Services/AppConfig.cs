@@ -65,6 +65,10 @@ public sealed class AppConfig
     /// <summary>Report author / operator name shown on generated OSCP-style reports.</summary>
     public string OperatorName { get; set; } = "";
 
+    /// <summary>Optional OSINT provider API keys (numverify, shodan, censys_id, censys_secret, …), DPAPI-encrypted at rest.</summary>
+    [JsonIgnore] public Dictionary<string, string> OsintKeys { get; set; } = new();
+    public string? OsintKeysEnc { get; set; }
+
     /// <summary>GPU acceleration: hashcat backend device IDs to use (comma list, e.g. "1,2"). Blank = all/auto.</summary>
     public string SelectedGpuIds { get; set; } = "";
     /// <summary>When the selected IDs came from the CUDA-only backend, pass --backend-ignore-opencl so IDs line up.</summary>
@@ -107,6 +111,13 @@ public sealed class AppConfig
                 h.Password = Unprotect(h.PasswordEnc);
                 h.KeyPassphrase = Unprotect(h.KeyPassphraseEnc);
             }
+            try
+            {
+                cfg.OsintKeys = string.IsNullOrEmpty(cfg.OsintKeysEnc)
+                    ? new()
+                    : JsonSerializer.Deserialize<Dictionary<string, string>>(Unprotect(cfg.OsintKeysEnc)) ?? new();
+            }
+            catch { cfg.OsintKeys = new(); }
             return cfg;
         }
         catch { return new AppConfig(); }
@@ -121,6 +132,8 @@ public sealed class AppConfig
             h.PasswordEnc = Protect(h.Password);
             h.KeyPassphraseEnc = Protect(h.KeyPassphrase);
         }
+        var keys = OsintKeys.Where(kv => !string.IsNullOrWhiteSpace(kv.Value)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        OsintKeysEnc = keys.Count > 0 ? Protect(JsonSerializer.Serialize(keys)) : null;
         var json = JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path_, json);
     }

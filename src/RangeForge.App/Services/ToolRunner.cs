@@ -135,6 +135,14 @@ public sealed class ToolRunner
                 output.Report($"[gpu] using device(s) {_cfg.SelectedGpuIds}{(_cfg.GpuIgnoreOpenCL ? " (CUDA)" : "")}");
         }
 
+        // OSINT: supply a stored provider key when the tool has the matching (blank) parameter.
+        if (tool.Metadata.Category == ToolCategory.Osint
+            && _cfg.OsintKeys.TryGetValue("numverify", out var nvKey) && !string.IsNullOrWhiteSpace(nvKey)
+            && resolved.ContainsKey("numverifyKey") && string.IsNullOrWhiteSpace(resolved["numverifyKey"]))
+        {
+            resolved["numverifyKey"] = nvKey;
+        }
+
         var ctx = new ToolContext
         {
             Values = resolved,

@@ -126,7 +126,21 @@ public static class HelpContent
             "GPU acceleration: pick a host and 'Detect GPUs' to list CUDA/OpenCL devices, then tick\n" +
             "one or more to use for GPU-capable tools (hashcat). Detection uses the CUDA backend so\n" +
             "device IDs line up with your physical cards; leave all unticked to auto-use every device.\n" +
-            "Note: cracking on Local needs hashcat.exe on your Windows PATH."),
+            "Note: cracking on Local needs hashcat.exe on your Windows PATH.\n\n" +
+            "OSINT API keys (optional): all OSINT tools work with no keys; free-tier keys (numverify, " +
+            "Shodan, Censys) unlock extra sources and are stored DPAPI-encrypted."),
+
+        new("OSINT (open-source intelligence)",
+            "A whole category of passive OSINT tools (Run tab, category 'Osint'). They query public/\n" +
+            "third-party data — never scanning the target — and are exempt from the scope allowlist\n" +
+            "(legal on any public target), while still logging to SQL.\n\n" +
+            "Local (no setup): IP Intelligence (geo/ISP/ASN/reverse-DNS/abuse + free Shodan-InternetDB\n" +
+            "exposure), Domain Intelligence (DNS/RDAP/crt.sh subdomains), Wayback URLs, Google Dork\n" +
+            "generator, Email Breach check, Crypto address, ASN->IP ranges, GeoIP batch, Phone lookup.\n" +
+            "On Kali: Holehe (email->accounts), theHarvester, Maigret (username->profiles), exiftool\n" +
+            "metadata. Install: pipx install holehe maigret; apt install theharvester libimage-exiftool-perl.\n\n" +
+            "OSINT tab: turn everything collected into a Maltego-style entity graph, a GeoIP world map,\n" +
+            "or a Maltego CE import CSV."),
 
         new("Docs",
             "Indexes documentation from the repo docs/ folder plus any folders you add. Search by\n" +

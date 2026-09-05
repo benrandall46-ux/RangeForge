@@ -3,7 +3,7 @@
 ; stay writable without admin rights.
 
 #define AppName "RangeForge"
-#define AppVer "1.2.0"
+#define AppVer "1.3.0"
 #define AppExe "RangeForge.App.exe"
 #define SrcApp "..\dist\app"
 
@@ -29,13 +29,17 @@ UninstallDisplayName={#AppName} {#AppVer}
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional icons:"
+Name: "defenderexclusion"; Description: "Add a Windows Defender exclusion for RangeForge (recommended for a security tool; you'll approve a UAC prompt)"; GroupDescription: "Antivirus:"; Flags: unchecked
 
 [Files]
 Source: "{#SrcApp}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "add-defender-exclusion.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{autoprograms}\{#AppName} — Add Defender Exclusion (admin)"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\add-defender-exclusion.ps1"" -Path ""{app}"""; IconFilename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Run]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\add-defender-exclusion.ps1"" -Path ""{app}"""; Tasks: defenderexclusion; Flags: runhidden; StatusMsg: "Adding Windows Defender exclusion (approve the UAC prompt)..."
 Filename: "{app}\{#AppExe}"; Description: "Launch {#AppName}"; Flags: nowait postinstall skipifsilent
