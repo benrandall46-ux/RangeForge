@@ -98,14 +98,23 @@ public sealed class ToolRunner
     {
         var target = ResolveTarget(tool, values);
 
+        // Passive OSINT (WHOIS/DNS/geolocation/registration data) is legal against any public
+        // target and queries third-party data providers rather than touching the target, so it is
+        // exempt from the scope allowlist. Active tools remain fail-closed.
+        bool passiveOsint = tool.Metadata.Category == ToolCategory.Osint;
+
         // --- SCOPE GATE (fail-closed) ---
-        if (target is not null)
+        if (target is not null && !passiveOsint)
         {
             var profile = _scope is null ? null : await _scope.GetActiveAsync(ct);
             var decision = ScopeGuard.Check(target, profile);
             output.Report($"[scope] {decision.Reason}");
             if (!decision.Allowed)
                 return new RunOutcome { Started = false, BlockReason = decision.Reason };
+        }
+        else if (target is not null && passiveOsint)
+        {
+            output.Report($"[scope] passive OSINT — scope check skipped for {target} (lookups are legal on public data).");
         }
 
         var executor = BuildExecutor(executorName);

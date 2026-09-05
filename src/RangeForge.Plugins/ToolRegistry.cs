@@ -24,6 +24,7 @@ public sealed class ToolRegistry
         _tools.Add(new HashcatTool());
         _tools.Add(new CredSprayTool());
         _tools.Add(new GvmScanTool());
+        _tools.Add(new IpIntelTool());
     }
 
     /// <summary>Scan a plugins root for manifests. Skips (and reports) bad manifests.</summary>

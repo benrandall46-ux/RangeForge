@@ -1,6 +1,6 @@
 namespace RangeForge.Core.Models;
 
-public enum ToolCategory { Recon, Network, Web, Credential, PostEx, Utility, Reporting }
+public enum ToolCategory { Recon, Network, Web, Credential, PostEx, Utility, Reporting, Osint }
 
 /// <summary>Which machine a tool runs on by default.</summary>
 public enum ExecutorKind { Local, Ssh }
