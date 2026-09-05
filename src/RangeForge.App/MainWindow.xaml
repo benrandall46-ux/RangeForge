@@ -408,6 +408,28 @@
                 </Grid>
             </TabItem>
 
+            <!-- ============ OSINT ============ -->
+            <TabItem Header="OSINT">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="OSINT visualization" FontSize="15" FontWeight="Bold" Margin="0,0,0,4"/>
+                    <TextBlock Grid.Row="1" TextWrapping="Wrap" Foreground="{StaticResource Muted}" Margin="0,0,0,10"
+                               Text="Run any OSINT-category tool from the Run tab (IP/Domain/Wayback/Dorks/Holehe/theHarvester/Maigret/Breach/Crypto/ASN/GeoIP/Phone). Their findings are stored in SQL; the buttons below turn everything collected so far into a Maltego-style entity graph, a world map, or a Maltego CE import file."/>
+                    <StackPanel Grid.Row="2" Orientation="Vertical">
+                        <WrapPanel Margin="0,0,0,10">
+                            <Button Content="🕸 Entity Graph" Click="OsintGraph_Click" Background="#1F6F43" Padding="10,6" Margin="0,0,8,0"
+                                    ToolTip="Build an interactive entity graph from all OSINT findings and open it in your browser"/>
+                            <Button Content="🗺 GeoIP Map" Click="OsintMap_Click" Background="#34404F" Padding="10,6" Margin="0,0,8,0"
+                                    ToolTip="Plot every geolocated IP/host on a world map"/>
+                            <Button Content="⇪ Export Maltego CSV" Click="OsintMaltego_Click" Background="#34404F" Padding="10,6" Margin="0,0,8,0"
+                                    ToolTip="Export all OSINT entities as a CSV you can import into Maltego CE"/>
+                            <Button Content="Refresh count" Click="OsintRefresh_Click" Background="#34404F" Padding="10,6"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="OsintStatus" TextWrapping="Wrap" Foreground="{StaticResource Muted}"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
             <!-- ============ SETTINGS ============ -->
             <TabItem Header="Settings">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

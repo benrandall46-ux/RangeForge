@@ -2570,6 +2570,88 @@ public partial class MainWindow : Window
         catch (Exception ex) { WlStatus.Text = "fetch failed: " + ex.Message; }
     }
 
+    // ---------------- OSINT visualization ----------------
+
+    private async void OsintRefresh_Click(object sender, RoutedEventArgs e)
+    {
+        if (_jobRepo is null) { OsintStatus.Text = "Connect SQL first."; return; }
+        try
+        {
+            var f = await _jobRepo.GetOsintFindingsAsync();
+            var geo = f.Count(x => (x.Description ?? "").Contains(", ") && System.Text.RegularExpressions.Regex.IsMatch(x.Description ?? "", @"\(-?\d+\.\d+,\s*-?\d+\.\d+\)"));
+            OsintStatus.Text = $"{f.Count} OSINT finding(s) collected · {geo} geolocated.";
+        }
+        catch (Exception ex) { OsintStatus.Text = "error: " + ex.Message; }
+    }
+
+    private async Task<List<Finding>?> LoadOsintAsync()
+    {
+        if (_jobRepo is null) { MessageBox.Show("Connect SQL first."); return null; }
+        var findings = await _jobRepo.GetOsintFindingsAsync();
+        if (findings.Count == 0) { OsintStatus.Text = "No OSINT findings yet — run some OSINT tools from the Run tab first."; return null; }
+        return findings;
+    }
+
+    private async void OsintGraph_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            OsintStatus.Text = "building entity graph…";
+            var findings = await LoadOsintAsync(); if (findings is null) return;
+            var (n, ed, html) = OsintGraph.Build(findings, "RangeForge OSINT — Entity Graph");
+            var path = await WriteOsintHtml(html, "osint-graph");
+            OpenInBrowser(path);
+            OsintStatus.Text = $"entity graph: {n} entities, {ed} link(s) → {path}";
+        }
+        catch (Exception ex) { OsintStatus.Text = "graph failed: " + ex.Message; }
+    }
+
+    private async void OsintMap_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            OsintStatus.Text = "building GeoIP map…";
+            var findings = await LoadOsintAsync(); if (findings is null) return;
+            var (count, html) = GeoIpMap.Build(findings, "RangeForge OSINT — GeoIP Map");
+            if (count == 0) { OsintStatus.Text = "No geolocated findings — run IP Intelligence or GeoIP Batch first."; return; }
+            var path = await WriteOsintHtml(html, "osint-map");
+            OpenInBrowser(path);
+            OsintStatus.Text = $"GeoIP map: {count} located host(s) → {path}";
+        }
+        catch (Exception ex) { OsintStatus.Text = "map failed: " + ex.Message; }
+    }
+
+    private async void OsintMaltego_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var findings = await LoadOsintAsync(); if (findings is null) return;
+            var csv = OsintGraph.ToMaltegoCsv(findings);
+            var dlg = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export Maltego entities",
+                FileName = $"maltego-entities-{DateTime.Now:yyyyMMdd-HHmm}.csv",
+                Filter = "CSV (*.csv)|*.csv"
+            };
+            if (dlg.ShowDialog() != true) return;
+            await File.WriteAllTextAsync(dlg.FileName, csv);
+            OsintStatus.Text = "Maltego CSV exported: " + dlg.FileName + "  (import in Maltego CE via Import ▸ Table)";
+        }
+        catch (Exception ex) { OsintStatus.Text = "export failed: " + ex.Message; }
+    }
+
+    private async Task<string> WriteOsintHtml(string html, string prefix)
+    {
+        var outDir = Path.Combine(_repoRoot, "reports", "out");
+        Directory.CreateDirectory(outDir);
+        var path = Path.Combine(outDir, $"{prefix}-{DateTime.Now:yyyyMMdd-HHmmss}.html");
+        await File.WriteAllTextAsync(path, html);
+        return path;
+    }
+
+    private static void OpenInBrowser(string path)
+        => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+
     // ---------------- LISTENERS tab ----------------
 
     public sealed class ListenerRow

@@ -229,6 +229,33 @@ public sealed class JobRepository
             });
         return result;
     }
+
+    /// <summary>All OSINT findings across jobs (Category begins with "OSINT"), newest first — feeds the entity graph / GeoIP map.</summary>
+    public async Task<List<Finding>> GetOsintFindingsAsync(int limit = 5000, CancellationToken ct = default)
+    {
+        var result = new List<Finding>();
+        await using var conn = await _db.OpenAsync(ct);
+        await using var cmd = new SqlCommand(
+            "SELECT TOP (@n) JobId,Title,Severity,Category,Target,Source,Cvss,Request,Response,ReproSteps,Description " +
+            "FROM dbo.Findings WHERE Category LIKE 'OSINT%' ORDER BY Id DESC", conn);
+        cmd.Parameters.AddWithValue("@n", limit);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            result.Add(new Finding
+            {
+                JobId = r.GetInt64(0), Title = r.GetString(1),
+                Severity = Enum.TryParse<Severity>(r.GetString(2), out var s) ? s : Severity.Info,
+                Category = r.IsDBNull(3) ? null : r.GetString(3),
+                Target = r.IsDBNull(4) ? null : r.GetString(4),
+                Source = r.IsDBNull(5) ? null : r.GetString(5),
+                Cvss = r.IsDBNull(6) ? null : (double)r.GetDecimal(6),
+                Request = r.IsDBNull(7) ? null : r.GetString(7),
+                Response = r.IsDBNull(8) ? null : r.GetString(8),
+                ReproSteps = r.IsDBNull(9) ? null : r.GetString(9),
+                Description = r.IsDBNull(10) ? null : r.GetString(10),
+            });
+        return result;
+    }
 }
 
 public sealed class JobRow
