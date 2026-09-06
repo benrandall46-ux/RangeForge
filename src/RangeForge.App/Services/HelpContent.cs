@@ -142,6 +142,64 @@ public static class HelpContent
             "OSINT tab: turn everything collected into a Maltego-style entity graph, a GeoIP world map,\n" +
             "or a Maltego CE import CSV."),
 
+        new("OSINT — IP & network",
+            "IP Intelligence (ip-intel): geolocation, ISP, ASN, reverse DNS, abuse contact, plus a free\n" +
+            "Shodan-InternetDB exposure view (open ports / known CVEs) for any public IP — no key, no scan.\n" +
+            "ASN → IP Ranges (asn-ranges): the holder and every announced prefix for an ASN, or the ASN\n" +
+            "behind an IP (RIPEstat). GeoIP Batch (geoip-batch): geolocate a whole list of IPs/hosts at\n" +
+            "once — it feeds the GeoIP map on the OSINT tab."),
+
+        new("OSINT — domain & web",
+            "Domain Intelligence (domain-intel): full DNS records (A/AAAA/MX/NS/TXT/SOA/CNAME), WHOIS/RDAP\n" +
+            "registration (registrar, dates, nameservers), and certificate-transparency subdomains (crt.sh).\n" +
+            "Wayback / Archived URLs (wayback-urls): historical URLs for a domain and its subdomains from\n" +
+            "the Internet Archive. Google Dork Generator (dork-generator): ready-to-click dork searches\n" +
+            "grouped by intent — files, index listings, logins, config/secrets, subdomains, leaks."),
+
+        new("OSINT — people, email & accounts",
+            "Email → Accounts (holehe, runs on Kali): which of 100+ sites an email is registered on — ideal\n" +
+            "for recovering your own forgotten accounts. Username → Profiles (maigret, Kali): profiles for a\n" +
+            "username across many sites. Email / Host Harvest (theHarvester, Kali): emails and hosts for a\n" +
+            "domain from free sources. Email Breach Check (breach-check): which known breaches an email\n" +
+            "appears in (XposedOrNot, no key). Install on Kali: pipx install holehe maigret; apt install\n" +
+            "theharvester."),
+
+        new("OSINT — data lookups",
+            "Crypto Address (crypto-address): balance and transaction history for a Bitcoin or Ethereum\n" +
+            "address (public explorers, no key). Phone Number Lookup (phone-lookup): country from the\n" +
+            "dialing code with no key; add a free numverify key in Settings for carrier and line type.\n" +
+            "Document Metadata (doc-metadata, Kali): downloads a public PDF/Office/image and extracts\n" +
+            "author, software and GPS coordinates via exiftool."),
+
+        new("OSINT — entity graph, map & Maltego",
+            "On the OSINT tab (after running any OSINT tools): Entity Graph draws a Maltego-style pan/zoom\n" +
+            "graph of every entity (domains, subdomains, IPs, ASNs, emails, CVEs) and how they connect;\n" +
+            "GeoIP Map plots every geolocated host on a world map; Export Maltego CSV writes an entities\n" +
+            "file to import into Maltego CE. All read every OSINT finding collected so far and open in\n" +
+            "your browser. Optional API keys (numverify/Shodan/Censys) live in Settings, DPAPI-encrypted."),
+
+        new("GPU acceleration",
+            "Settings ▸ GPU acceleration: pick a host and 'Detect GPUs' to list CUDA/OpenCL devices, then\n" +
+            "tick one or more to use for GPU-capable tools (hashcat). Detection uses the CUDA backend so\n" +
+            "device IDs match your physical cards; the selection becomes 'hashcat -d'. Leave all unticked\n" +
+            "to auto-use every device. Cracking on Local needs hashcat.exe on your Windows PATH."),
+
+        new("Desktop notifications",
+            "RangeForge raises a Windows tray toast on key events: a listener receiving a connection, a\n" +
+            "browser being hooked (BeEF), a Critical/High finding after a run, and completed nmap or\n" +
+            "engagement imports. No setup — it uses the app's own tray icon and fails silently if the\n" +
+            "tray is unavailable."),
+
+        new("Engagement export / import",
+            "Targets tab: 'Export engagement' writes all targets, notes, loot, evidence and findings to a\n" +
+            "JSON bundle; 'Import engagement' adds a bundle into the current database (existing data is\n" +
+            "kept). Use it to carry an engagement between machines."),
+
+        new("Scan diff & import (History)",
+            "History tab: select exactly two jobs (Ctrl+click) and 'Diff 2 selected' to compare their\n" +
+            "findings — what's new or changed — as an HTML report. 'Import nmap XML' pulls nmap/masscan\n" +
+            "-oX results in as open-port findings and auto-creates any new targets."),
+
         new("Docs",
             "Indexes documentation from the repo docs/ folder plus any folders you add. Search by\n" +
             "name OR contents, edit in place and Save, right-click to rename/delete/assign group/\n" +
@@ -149,7 +207,8 @@ public static class HelpContent
 
         new("Wordlists",
             "Store wordlists in SQL. Import a file, Export back to disk, Deploy to a host (SFTP to\n" +
-            "~/rangeforge/wordlists), or Delete. Tools with a Wordlist parameter show a dropdown of\n" +
+            "~/rangeforge/wordlists), or Delete. 'Fetch SecLists' downloads a curated set of common\n" +
+            "SecLists wordlists straight into SQL. Tools with a Wordlist parameter show a dropdown of\n" +
             "these; at run time the list is materialized locally or pushed to the chosen host."),
 
         new("Repeater",
@@ -225,7 +284,8 @@ public static class HelpContent
             "RHOST/TARGET fills in. Per target you get: free-text Notes, a Loot table (creds/hashes/\n" +
             "tokens/notes), a live findings summary (pulled from every scan whose target matches),\n" +
             "and a one-click Report (HTML/PDF) that bundles your notes + all findings for that host\n" +
-            "— ideal for OSCP-style per-box writeups."),
+            "— ideal for OSCP-style per-box writeups. Credential findings auto-loot into the matching\n" +
+            "target; '🔎 All loot' searches loot across every target at once."),
 
         new("Listeners",
             "Start reverse-shell listeners on a Kali host — they run in tmux so they persist and\n" +

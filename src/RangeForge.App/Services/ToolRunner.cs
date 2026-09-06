@@ -8,8 +8,10 @@ using RangeForge.Execution;
 
 namespace RangeForge.App.Services;
 
+/// <summary>Result of a <see cref="ToolRunner"/> attempt: whether it started, why it was blocked, and the run.</summary>
 public sealed class RunOutcome
 {
+    /// <summary>False when the scope guard blocked the run before it began.</summary>
     public bool Started { get; init; }
     public string? BlockReason { get; init; }   // set when scope blocks the run
     public ToolRun? Run { get; init; }

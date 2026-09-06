@@ -70,4 +70,5 @@ per-user Inno Setup installer to `dist\RangeForge-Setup-<version>.exe` (installs
 - SSH: use key auth. Private keys are referenced by path, never copied into the DB.
 - The scope guard is **fail-closed** — no active profile / no match = the run is blocked.
 
-See [docs/DESIGN.md](docs/DESIGN.md) and [docs/PLUGINS.md](docs/PLUGINS.md).
+See [docs/TOOLS.md](docs/TOOLS.md) (every tool & feature mapped to its source),
+[docs/DESIGN.md](docs/DESIGN.md) and [docs/PLUGINS.md](docs/PLUGINS.md).
