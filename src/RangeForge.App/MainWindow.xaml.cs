@@ -50,6 +50,8 @@ public partial class MainWindow : Window
     private List<GpuDevice> _gpuDevices = new();
     private bool _gpuCudaMode = true;
 
+    private RangeForge.Execution.SshShellSession? _term;
+
     private readonly ObservableCollection<DocEntry> _docItems = new();
     private ListCollectionView? _docsView;
     private DocEntry? _currentDoc;
@@ -75,7 +77,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         Loaded += OnLoaded;
         _notifier.Init();
-        Closed += (_, _) => _notifier.Dispose();
+        GuidedToolCombo.ItemsSource = GuidedToolDocs.All;
+        GuidedToolCombo.SelectedIndex = 0;
+        Closed += (_, _) => { _notifier.Dispose(); _term?.Dispose(); };
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
@@ -289,6 +293,13 @@ public partial class MainWindow : Window
         foreach (var h in _cfg.SshHosts) NmapHost.Items.Add(h.Name);
         NmapHost.SelectedItem = nprev is not null && NmapHost.Items.Contains(nprev) ? nprev
             : (_cfg.SshHosts.FirstOrDefault(h => h.Kind == "ssh")?.Name ?? ToolRunner.LocalName);
+
+        // Kali Toolkit terminal — SSH hosts only (no Local; it's a Kali shell)
+        var tprev = TermHostCombo.SelectedItem as string;
+        TermHostCombo.Items.Clear();
+        foreach (var h in _cfg.SshHosts) TermHostCombo.Items.Add(h.Name);
+        TermHostCombo.SelectedItem = tprev is not null && TermHostCombo.Items.Contains(tprev) ? tprev
+            : (_cfg.SshHosts.FirstOrDefault(h => h.Kind == "ssh")?.Name ?? _cfg.SshHosts.FirstOrDefault()?.Name);
 
         // GPU detection host list (Local + hosts); default Local (where the operator's own GPU lives)
         var gprev = GpuHostCombo.SelectedItem as string;
@@ -2661,6 +2672,142 @@ public partial class MainWindow : Window
 
     private static void OpenInBrowser(string path)
         => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+
+    // ---------------- KALI TOOLKIT (guided terminal) ----------------
+
+    private void GuidedTool_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (GuidedToolCombo.SelectedItem is GuidedTool t) BuildGuidedDoc(t);
+    }
+
+    private void BuildGuidedDoc(GuidedTool t)
+    {
+        GuidedDocPanel.Children.Clear();
+
+        void Text(string s, double size, bool bold, Brush brush, Thickness margin)
+            => GuidedDocPanel.Children.Add(new TextBlock
+            {
+                Text = s, FontSize = size, TextWrapping = TextWrapping.Wrap, Margin = margin,
+                FontWeight = bold ? FontWeights.Bold : FontWeights.Normal, Foreground = brush
+            });
+
+        var ink = (Brush)FindResource("Muted");
+        var white = new SolidColorBrush(Color.FromRgb(0xF1, 0xF5, 0xFB));
+
+        Text(t.Name, 16, true, white, new Thickness(0, 0, 0, 4));
+        Text(t.Blurb, 12.5, false, ink, new Thickness(0, 0, 0, 8));
+
+        // install check
+        AddCmdButton("Check if installed:  " + t.InstallCheck, t.InstallCheck);
+        Text(t.InstallHint, 11.5, false, ink, new Thickness(0, 2, 0, 10));
+
+        foreach (var sec in t.Sections)
+        {
+            Text(sec.Heading, 13.5, true, white, new Thickness(0, 8, 0, 2));
+            Text(sec.Body, 12, false, ink, new Thickness(0, 0, 0, 4));
+            foreach (var cmd in sec.Commands) AddCmdButton(cmd.Command, cmd.Command);
+        }
+
+        Text("Click a command to load it into the terminal, then press Enter to run it. " +
+             "You stay in control — RangeForge only guides. Authorized/lab targets only.",
+             11, false, ink, new Thickness(0, 12, 0, 0));
+    }
+
+    private void AddCmdButton(string label, string command)
+    {
+        var btn = new Button
+        {
+            Content = label,
+            Tag = command,
+            FontFamily = new FontFamily("Consolas"),
+            FontSize = 12,
+            Foreground = new SolidColorBrush(Color.FromRgb(0x9C, 0xD3, 0xA6)),
+            Background = new SolidColorBrush(Color.FromRgb(0x10, 0x18, 0x24)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x2C, 0x34, 0x44)),
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            Padding = new Thickness(8, 5, 8, 5),
+            Margin = new Thickness(0, 2, 0, 2),
+            Cursor = System.Windows.Input.Cursors.Hand,
+            ToolTip = "Load into the terminal input"
+        };
+        btn.Click += GuidedCmd_Click;
+        GuidedDocPanel.Children.Add(btn);
+    }
+
+    private void GuidedCmd_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button b && b.Tag is string cmd)
+        {
+            TermInput.Text = cmd;
+            TermInput.CaretIndex = cmd.Length;
+            TermInput.Focus();
+        }
+    }
+
+    private async void TermConnect_Click(object sender, RoutedEventArgs e)
+    {
+        var hostName = TermHostCombo.SelectedItem as string;
+        if (hostName is null) { TermStatus.Text = "Add an SSH host in Settings first."; return; }
+        var h = _cfg.FindHost(hostName);
+        if (h is null) { TermStatus.Text = "Host not found."; return; }
+
+        _term?.Dispose();
+        var settings = new RangeForge.Execution.SshSettings
+        {
+            Host = h.Host, Port = h.Port, Username = h.Username,
+            Password = h.AuthMethod == "password" ? h.Password : null,
+            PrivateKeyPath = h.AuthMethod == "key" ? h.PrivateKeyPath : null,
+            PrivateKeyPassphrase = h.KeyPassphrase
+        };
+        _term = new RangeForge.Execution.SshShellSession(settings);
+        _term.Output += OnTermOutput;
+        _term.Closed += OnTermClosed;
+        TermStatus.Text = $"connecting to {hostName}…";
+        try
+        {
+            await _term.ConnectAsync();
+            TermStatus.Text = $"connected: {h.Username}@{h.Host}";
+            TermInput.Focus();
+        }
+        catch (Exception ex) { TermStatus.Text = "connect failed: " + ex.Message; _term?.Dispose(); _term = null; }
+    }
+
+    private void OnTermOutput(string data)
+        => Dispatcher.BeginInvoke(() =>
+        {
+            TermOutput.AppendText(AnsiStrip(data));
+            TermOutput.ScrollToEnd();
+        });
+
+    private void OnTermClosed(string reason)
+        => Dispatcher.BeginInvoke(() => TermStatus.Text = "disconnected: " + reason);
+
+    private void TermSend_Click(object sender, RoutedEventArgs e)
+    {
+        if (_term?.Connected != true) { TermStatus.Text = "Not connected — click Connect."; return; }
+        _term.SendLine(TermInput.Text);   // the PTY echoes the line back, so we don't echo it ourselves
+        TermInput.Clear();
+    }
+
+    private void TermInput_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Enter) { e.Handled = true; TermSend_Click(sender, e); }
+    }
+
+    private void TermCtrlC_Click(object sender, RoutedEventArgs e) => _term?.SendCtrlC();
+    private void TermClear_Click(object sender, RoutedEventArgs e) => TermOutput.Clear();
+    private void TermDisconnect_Click(object sender, RoutedEventArgs e)
+    {
+        _term?.Dispose(); _term = null; TermStatus.Text = "disconnected.";
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex AnsiRe =
+        new($@"{'\x1B'}\[[0-9;?=]*[ -/]*[@-~]|{'\x1B'}\][^\a]*\a|{'\x1B'}",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>Strip ANSI/VT escape sequences and stray CRs so the read-only console stays legible.</summary>
+    private static string AnsiStrip(string s)
+        => AnsiRe.Replace(s, "").Replace("\r\n", "\n").Replace("\r", "");
 
     // ---------------- LISTENERS tab ----------------
 

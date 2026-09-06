@@ -430,6 +430,54 @@
                 </Grid>
             </TabItem>
 
+            <!-- ============ KALI TOOLKIT (guided terminal) ============ -->
+            <TabItem Header="Kali Toolkit">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="440"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT: tool picker + teaching doc -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Guided tools — learn &amp; run on Kali" FontWeight="Bold" FontSize="15" Margin="0,0,0,6"/>
+                        <ComboBox Grid.Row="1" x:Name="GuidedToolCombo" DisplayMemberPath="Name" SelectionChanged="GuidedTool_Changed" Margin="0,0,0,8"/>
+                        <Border Grid.Row="2" Background="#121A28" BorderBrush="#2C3444" BorderThickness="1" CornerRadius="4">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="GuidedDocPanel" Margin="12"/>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+
+                    <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="#2C3444"/>
+
+                    <!-- RIGHT: live SSH terminal -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                        <WrapPanel Grid.Row="0" Margin="0,0,0,6">
+                            <TextBlock Text="Kali host" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <ComboBox x:Name="TermHostCombo" Width="140" Margin="0,0,8,0"/>
+                            <Button Content="Connect" Click="TermConnect_Click" Background="#1F6F43"/>
+                            <Button Content="Disconnect" Click="TermDisconnect_Click" Background="#34404F"/>
+                            <Button Content="Ctrl+C" Click="TermCtrlC_Click" Background="#34404F" ToolTip="Interrupt the running command"/>
+                            <Button Content="Clear" Click="TermClear_Click" Background="#34404F"/>
+                            <TextBlock x:Name="TermStatus" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{StaticResource Muted}"/>
+                        </WrapPanel>
+                        <TextBox Grid.Row="1" x:Name="TermOutput" IsReadOnly="True" FontFamily="Consolas" FontSize="12.5"
+                                 Background="#0B1017" Foreground="#D6E2F0" BorderBrush="#2C3444"
+                                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                 TextWrapping="NoWrap" AcceptsReturn="True"/>
+                        <Grid Grid.Row="2" Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" x:Name="TermInput" FontFamily="Consolas" Background="#121A28" Foreground="#F1F5FB"
+                                     BorderBrush="#3A4A63" Padding="6,4" KeyDown="TermInput_KeyDown"
+                                     ToolTip="Type a command and press Enter. Click a command in the doc to load it here."/>
+                            <Button Grid.Column="1" Content="Send ⏎" Click="TermSend_Click" Margin="6,0,0,0" Background="#34404F"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
             <!-- ============ SETTINGS ============ -->
             <TabItem Header="Settings">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

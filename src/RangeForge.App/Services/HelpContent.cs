@@ -200,6 +200,15 @@ public static class HelpContent
             "findings — what's new or changed — as an HTML report. 'Import nmap XML' pulls nmap/masscan\n" +
             "-oX results in as open-port findings and auto-creates any new targets."),
 
+        new("Kali Toolkit — guided terminal",
+            "A hands-on, teaching terminal into your Kali SSH host for tools RangeForge intentionally does\n" +
+            "NOT automate — it guides, you drive. Pick a tool on the left (sqlmap, Responder, impacket) to\n" +
+            "read a short how-to with click-to-load example commands; the right side is a live shell to your\n" +
+            "Kali box. Choose the host, Connect, click a command to load it, edit the placeholders (TARGET,\n" +
+            "DOMAIN, DC_IP), then press Enter. Ctrl+C interrupts a running tool. Everything you run is your\n" +
+            "responsibility and must be in scope — sqlmap/Responder/impacket are for authorized lab use only.\n" +
+            "Install hints: sqlmap/Responder are preinstalled on Kali; impacket ships as impacket-<tool>."),
+
         new("Docs",
             "Indexes documentation from the repo docs/ folder plus any folders you add. Search by\n" +
             "name OR contents, edit in place and Save, right-click to rename/delete/assign group/\n" +
