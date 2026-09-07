@@ -3,7 +3,7 @@
 ; stay writable without admin rights.
 
 #define AppName "RangeForge"
-#define AppVer "1.4.1"
+#define AppVer "1.4.2"
 #define AppExe "RangeForge.App.exe"
 #define SrcApp "..\dist\app"
 

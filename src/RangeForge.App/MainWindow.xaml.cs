@@ -51,6 +51,11 @@ public partial class MainWindow : Window
     private bool _gpuCudaMode = true;
 
     private RangeForge.Execution.SshShellSession? _term;
+    // Minimal terminal line-discipline so interactive shells (zsh + syntax highlighting) that
+    // redraw the current line via CR/backspace render cleanly instead of appending duplicates.
+    private readonly System.Text.StringBuilder _termLine = new();
+    private int _termCol;
+    private int _termShown;
 
     private readonly ObservableCollection<DocEntry> _docItems = new();
     private ListCollectionView? _docsView;
@@ -2752,6 +2757,7 @@ public partial class MainWindow : Window
         if (h is null) { TermStatus.Text = "Host not found."; return; }
 
         _term?.Dispose();
+        ResetTerm();
         var settings = new RangeForge.Execution.SshSettings
         {
             Host = h.Host, Port = h.Port, Username = h.Username,
@@ -2773,11 +2779,105 @@ public partial class MainWindow : Window
     }
 
     private void OnTermOutput(string data)
-        => Dispatcher.BeginInvoke(() =>
+        => Dispatcher.BeginInvoke(() => AppendTerm(data));
+
+    /// <summary>
+    /// Minimal single-line terminal emulator: interprets the CR/backspace/erase/cursor-move sequences
+    /// that interactive shells (zsh + syntax highlighting) use to redraw the current line, so the
+    /// console shows the final drawn line instead of accumulating each redraw.
+    /// </summary>
+    private void AppendTerm(string raw)
+    {
+        int i = 0, n = raw.Length;
+        while (i < n)
         {
-            TermOutput.AppendText(AnsiStrip(data));
-            TermOutput.ScrollToEnd();
-        });
+            char c = raw[i];
+            if (c == '\x1B')
+            {
+                if (i + 1 < n && raw[i + 1] == '[')          // CSI ... final-byte
+                {
+                    int j = i + 2;
+                    while (j < n && "0123456789;?=".IndexOf(raw[j]) >= 0) j++;   // parameters
+                    while (j < n && raw[j] >= ' ' && raw[j] <= '/') j++;         // intermediates
+                    if (j < n) { HandleCsi(raw.Substring(i + 2, j - (i + 2)), raw[j]); i = j + 1; } else i = n;
+                    continue;
+                }
+                if (i + 1 < n && raw[i + 1] == ']')          // OSC ... BEL/ST  (window title etc.)
+                {
+                    int j = i + 2;
+                    while (j < n && raw[j] != '\a' && raw[j] != '\x1B') j++;
+                    if (j < n && raw[j] == '\x1B') j++;
+                    i = j + 1; continue;
+                }
+                i += 2; continue;                             // ESC + one byte
+            }
+            switch (c)
+            {
+                case '\n': CommitTermLine(); break;
+                case '\r': _termCol = 0; break;
+                case '\b': if (_termCol > 0) _termCol--; break;
+                case '\a': break;
+                case '\t': do { PutTermChar(' '); } while (_termCol % 8 != 0); break;
+                default: if (c >= ' ') PutTermChar(c); break;
+            }
+            i++;
+        }
+        RenderTermLine();
+    }
+
+    private void HandleCsi(string prms, char final)
+    {
+        int P(int def) { var p = prms.Split(';')[0].TrimStart('?', '='); return int.TryParse(p, out var v) ? v : def; }
+        switch (final)
+        {
+            case 'K':                                          // erase in line
+                int m = P(0);
+                if (m == 0) { if (_termCol < _termLine.Length) _termLine.Length = _termCol; }
+                else if (m == 2) { _termLine.Clear(); _termCol = 0; }
+                else if (m == 1) { for (int k = 0; k < _termCol && k < _termLine.Length; k++) _termLine[k] = ' '; }
+                break;
+            case 'G': _termCol = Math.Max(0, P(1) - 1); break;                 // cursor to column
+            case 'C': _termCol += P(1); break;                                 // cursor forward
+            case 'D': _termCol = Math.Max(0, _termCol - P(1)); break;          // cursor back
+            case 'P': { int d = P(1); if (_termCol < _termLine.Length) _termLine.Remove(_termCol, Math.Min(d, _termLine.Length - _termCol)); } break;
+            case 'H': case 'f': { var ps = prms.Split(';'); int col = ps.Length > 1 && int.TryParse(ps[1], out var cc) ? cc : 1; _termCol = Math.Max(0, col - 1); } break;
+            // 'm' (colours), 'J', 'h'/'l' (mode set/reset e.g. bracketed paste), etc.: ignored
+        }
+    }
+
+    private void PutTermChar(char c)
+    {
+        while (_termLine.Length < _termCol) _termLine.Append(' ');   // pad if the cursor moved past the end
+        if (_termCol < _termLine.Length) _termLine[_termCol] = c;
+        else _termLine.Append(c);
+        _termCol++;
+    }
+
+    /// <summary>Replace the in-progress line shown at the tail of the console with the current buffer.</summary>
+    private void RenderTermLine()
+    {
+        var line = _termLine.ToString();
+        int baseLen = Math.Max(0, TermOutput.Text.Length - _termShown);
+        TermOutput.Select(baseLen, _termShown);
+        TermOutput.SelectedText = line;
+        _termShown = line.Length;
+        TermOutput.CaretIndex = TermOutput.Text.Length;
+        TermOutput.ScrollToEnd();
+    }
+
+    private void CommitTermLine()
+    {
+        RenderTermLine();
+        TermOutput.AppendText("\n");
+        _termLine.Clear(); _termCol = 0; _termShown = 0;
+        if (TermOutput.Text.Length > 500_000) TermOutput.Text = TermOutput.Text[^400_000..];
+    }
+
+    private void ResetTerm()
+    {
+        TermOutput.Clear();
+        _termLine.Clear(); _termCol = 0; _termShown = 0;
+    }
 
     private void OnTermClosed(string reason)
         => Dispatcher.BeginInvoke(() => TermStatus.Text = "disconnected: " + reason);
@@ -2795,19 +2895,12 @@ public partial class MainWindow : Window
     }
 
     private void TermCtrlC_Click(object sender, RoutedEventArgs e) => _term?.SendCtrlC();
-    private void TermClear_Click(object sender, RoutedEventArgs e) => TermOutput.Clear();
+    private void TermClear_Click(object sender, RoutedEventArgs e) => ResetTerm();
     private void TermDisconnect_Click(object sender, RoutedEventArgs e)
     {
         _term?.Dispose(); _term = null; TermStatus.Text = "disconnected.";
     }
 
-    private static readonly System.Text.RegularExpressions.Regex AnsiRe =
-        new($@"{'\x1B'}\[[0-9;?=]*[ -/]*[@-~]|{'\x1B'}\][^\a]*\a|{'\x1B'}",
-            System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    /// <summary>Strip ANSI/VT escape sequences and stray CRs so the read-only console stays legible.</summary>
-    private static string AnsiStrip(string s)
-        => AnsiRe.Replace(s, "").Replace("\r\n", "\n").Replace("\r", "");
 
     // ---------------- LISTENERS tab ----------------
 
