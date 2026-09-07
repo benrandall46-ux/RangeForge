@@ -87,8 +87,11 @@ public partial class MainWindow : Window
         Closed += (_, _) => { _notifier.Dispose(); _term?.Dispose(); };
     }
 
+    private bool _loaded;
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
+        if (_loaded) return;   // WPF Loaded can fire more than once; init + RefreshTools must run once
+        _loaded = true;
         _repoRoot = FindRepoRoot();
         _cfg = AppConfig.Load();
 
