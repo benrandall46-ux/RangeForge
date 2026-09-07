@@ -125,7 +125,7 @@ Authoring guide: `docs/PLUGINS.md`.
 | Token analysis | `Services/SequencerAnalyzer.cs` | Randomness of session tokens. |
 | Payloads | `Services/PayloadLibrary.cs` | Reverse-shell / payload templates (LHOST/LPORT). |
 | Managed hosts (RMM) | `Services/InventoryService.cs` | Inventory of SSH/WinRM hosts. |
-| **Kali Toolkit** (guided terminal) | `Execution/SshShellSession.cs`, `Services/GuidedToolDocs.cs`, MainWindow "Kali Toolkit" tab | A live interactive SSH shell + a teaching doc panel (sqlmap, Responder, impacket, dnsrecon, BloodHound, Empire). RangeForge guides; the operator drives. Add tools by extending `GuidedToolDocs.All`. |
+| **Kali Toolkit** (guided terminal) | `Execution/SshShellSession.cs`, `Services/GuidedToolDocs.cs`, MainWindow "Kali Toolkit" tab | A live interactive SSH shell + a teaching doc panel (sqlmap, Responder, impacket, dnsrecon, BloodHound, Empire, Metasploit). RangeForge guides; the operator drives. Add tools by extending `GuidedToolDocs.All`. Full write-ups: `docs/KALI-TOOLKIT.md`. |
 | Updates | `Services/Updater.cs` | Check a version manifest. |
 | Config + secrets | `Services/AppConfig.cs` | DPAPI-encrypted SQL/SSH/OSINT secrets under `%APPDATA%\RangeForge`. |
 

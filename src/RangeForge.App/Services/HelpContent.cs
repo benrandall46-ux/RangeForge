@@ -203,7 +203,7 @@ public static class HelpContent
         new("Kali Toolkit — guided terminal",
             "A hands-on, teaching terminal into your Kali SSH host for tools RangeForge intentionally does\n" +
             "NOT automate — it guides, you drive. Pick a tool on the left (sqlmap, Responder, impacket,\n" +
-            "dnsrecon, BloodHound, Empire) to\n" +
+            "dnsrecon, BloodHound, Empire, Metasploit) to\n" +
             "read a short how-to with click-to-load example commands; the right side is a live shell to your\n" +
             "Kali box. Choose the host, Connect, click a command to load it, edit the placeholders (TARGET,\n" +
             "DOMAIN, DC_IP), then press Enter. Ctrl+C interrupts a running tool. Everything you run is your\n" +
