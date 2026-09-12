@@ -66,17 +66,24 @@ public sealed class MaigretTool : ITool
         return run;
     }
 
-    private static readonly Regex Found = new(@"^\[\+\]\s*(.+?)\s*:\s*(https?://\S+)", RegexOptions.Compiled);
+    // Not anchored to line start: maigret interleaves its progress bar on the same line as a result,
+    // e.g. "Searching |███ 7/48 [15%] ... [+] GitHub: https://github.com/torvalds".
+    private static readonly Regex Found = new(@"\[\+\]\s*([^:\r\n]+?)\s*:\s*(https?://\S+)", RegexOptions.Compiled);
 
-    /// <summary>Maigret prints "[+] Site: https://url" for each found profile.</summary>
+    /// <summary>Maigret prints "[+] Site: https://url" for each found profile (possibly mid-line after a progress bar).</summary>
     public static List<(string Site, string Url)> ParseProfiles(string stdout)
     {
         var list = new List<(string, string)>();
+        var seen = new HashSet<string>();
         if (string.IsNullOrEmpty(stdout)) return list;
-        foreach (var raw in stdout.Replace("\r", "").Split('\n'))
+        foreach (var raw in stdout.Replace("\r", "\n").Split('\n'))
         {
-            var m = Found.Match(raw.Trim());
-            if (m.Success) list.Add((m.Groups[1].Value.Trim(), m.Groups[2].Value.Trim()));
+            foreach (Match m in Found.Matches(raw))
+            {
+                var site = m.Groups[1].Value.Trim();
+                var url = m.Groups[2].Value.Trim();
+                if (seen.Add(site + "|" + url)) list.Add((site, url));
+            }
         }
         return list;
     }
