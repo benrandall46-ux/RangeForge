@@ -39,7 +39,7 @@ If the pipeline works, the untested tools that use it will work once pointed at 
 | Crypto Address | ✅ live | BTC genesis addr |
 | Phone Lookup | 🧪 parser | local dialing-code map tested; **numverify key path not run live** |
 | Holehe (email→accounts) | ✅ live | ran on Kali (venv), real `[+] site` output matches parser — 2026-09-12 |
-| theHarvester | ❌ broken | crashes on this Kali: `aiohttp`/`aiohappyeyeballs` version mismatch — reinstall/fix Python deps |
+| theHarvester | ✅ fixed | works in a fresh py3.14 venv `~/rf-harvest` (distro deps were mismatched) — 2026-09-12 |
 | Maigret (username→profiles) | ✅ live | ran on Kali; **found a parser bug (progress-bar prefix) — FIXED v1.5.1** |
 | Document Metadata (exiftool) | ✅ live | extracted Author/Producer/dates from a public PDF — 2026-09-12 |
 | OSINT entity graph | ✅ live | vis-network renders in-browser (nodes colour-coded, edges, legend) — 2026-09-12 |
@@ -55,7 +55,7 @@ Doc panels render 🖥 (verified at v1.4.0). The tools themselves:
 | sqlmap | ✅ live | (DVWA, via terminal) |
 | Responder | 🖥 runs | launches (banner ok); live capture still needs LLMNR traffic on a segment |
 | impacket | 🖥 runs | GetUserSPNs usage ok; roasting/secretsdump need an AD/DC |
-| dnsrecon | ❌ broken | crashes on this Kali: `httpcore`/typing incompat — fix Python deps |
+| dnsrecon | ✅ fixed | works in a py3.12 venv `~/rf-osint312` (py3.14 removed FancyURLopener) — 2026-09-12 |
 | BloodHound | ⬜ | `bloodhound-python` not installed; needs AD creds + neo4j + GUI |
 | Empire | 🖥 runs | server/client launch ok; full C2 needs a target |
 | Metasploit | ✅ live | `msfconsole` search (found ms17_010 modules) + `msfvenom` payload gen — 2026-09-12 |
