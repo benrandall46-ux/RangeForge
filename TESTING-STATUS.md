@@ -38,10 +38,10 @@ If the pipeline works, the untested tools that use it will work once pointed at 
 | Email Breach Check | ✅ live | XposedOrNot |
 | Crypto Address | ✅ live | BTC genesis addr |
 | Phone Lookup | 🧪 parser | local dialing-code map tested; **numverify key path not run live** |
-| Holehe (email→accounts) | 🧪 parser | **needs Kali + `pipx install holehe`; not run live** |
-| theHarvester | 🧪 parser | **needs Kali + theharvester; not run live** |
-| Maigret (username→profiles) | 🧪 parser | **needs Kali + maigret; not run live** |
-| Document Metadata (exiftool) | 🧪 parser | **needs Kali + exiftool + a public doc URL** |
+| Holehe (email→accounts) | ✅ live | ran on Kali (venv), real `[+] site` output matches parser — 2026-09-12 |
+| theHarvester | ❌ broken | crashes on this Kali: `aiohttp`/`aiohappyeyeballs` version mismatch — reinstall/fix Python deps |
+| Maigret (username→profiles) | ✅ live | ran on Kali; **found a parser bug (progress-bar prefix) — FIXED v1.5.1** |
+| Document Metadata (exiftool) | ✅ live | extracted Author/Producer/dates from a public PDF — 2026-09-12 |
 | OSINT entity graph | ✅ live | vis-network renders in-browser (nodes colour-coded, edges, legend) — 2026-09-12 |
 | GeoIP map | ✅ live | Leaflet + OSM tiles, markers placed at correct coords — 2026-09-12 |
 | Maltego CSV export | 🧪 data | content verified; **not imported into Maltego CE** |
@@ -53,12 +53,12 @@ Doc panels render 🖥 (verified at v1.4.0). The tools themselves:
 | Tool | Status | Needs to test live |
 |---|---|---|
 | sqlmap | ✅ live | (DVWA, via terminal) |
-| Responder | ⬜ | a LAN segment with Windows hosts + LLMNR traffic |
-| impacket | ⬜ | an Active Directory / domain controller |
-| dnsrecon | ⬜ | a domain (quick — could run anytime) |
-| BloodHound | ⬜ | AD creds + neo4j + BloodHound GUI |
-| Empire | ⬜ | a C2 engagement / target to stage |
-| Metasploit | ⬜ | a vulnerable target (e.g. Metasploitable/an exploitable box) |
+| Responder | 🖥 runs | launches (banner ok); live capture still needs LLMNR traffic on a segment |
+| impacket | 🖥 runs | GetUserSPNs usage ok; roasting/secretsdump need an AD/DC |
+| dnsrecon | ❌ broken | crashes on this Kali: `httpcore`/typing incompat — fix Python deps |
+| BloodHound | ⬜ | `bloodhound-python` not installed; needs AD creds + neo4j + GUI |
+| Empire | 🖥 runs | server/client launch ok; full C2 needs a target |
+| Metasploit | ✅ live | `msfconsole` search (found ms17_010 modules) + `msfvenom` payload gen — 2026-09-12 |
 
 ---
 
@@ -69,7 +69,7 @@ Doc panels render 🖥 (verified at v1.4.0). The tools themselves:
 | Web Scanner (OWASP) | ⬜ | **easy next: `http://192.168.50.93:8080` (DVWA)** or any web app |
 | Network Sweep | ⬜ | a CIDR with live hosts (nuclei optional) |
 | AutoRecon / AutoRecon range | ⬜ | a host / CIDR on Kali |
-| Web Recon (bounty) | ⬜ | a public domain + ProjectDiscovery tools on Kali |
+| Web Recon (bounty) | ✅ pipeline | subfinder/httpx/nuclei all work on Kali (real subdomains + httpx probe) — 2026-09-12 |
 | OpenVAS / GVM Scan | ⬜ | a Greenbone/GVM appliance (see `docs/GVM.md`) |
 | Hashcat / John (crack) | 🔨 | hashes + hashcat/john on the executor (GPU selection 🧪 parser-tested) |
 | Credential Spray / Brute | ⬜ | a service (ssh/ftp/rdp/smb) with test accounts |
