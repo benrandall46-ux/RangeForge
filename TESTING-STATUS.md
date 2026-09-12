@@ -42,8 +42,8 @@ If the pipeline works, the untested tools that use it will work once pointed at 
 | theHarvester | 🧪 parser | **needs Kali + theharvester; not run live** |
 | Maigret (username→profiles) | 🧪 parser | **needs Kali + maigret; not run live** |
 | Document Metadata (exiftool) | 🧪 parser | **needs Kali + exiftool + a public doc URL** |
-| OSINT entity graph | 🧪 data | HTML/vis-network structure verified; **not rendered live in a browser** |
-| GeoIP map | 🧪 data | Leaflet structure verified; **not rendered live** |
+| OSINT entity graph | ✅ live | vis-network renders in-browser (nodes colour-coded, edges, legend) — 2026-09-12 |
+| GeoIP map | ✅ live | Leaflet + OSM tiles, markers placed at correct coords — 2026-09-12 |
 | Maltego CSV export | 🧪 data | content verified; **not imported into Maltego CE** |
 
 ---
@@ -96,7 +96,7 @@ Doc panels render 🖥 (verified at v1.4.0). The tools themselves:
 | Feature | Status | Notes |
 |---|---|---|
 | Word (.docx) export | 🧪 | OpenXML schema-validated + sample generated; **not opened in Word by us** |
-| HTML / PDF / OSCP reports | 🔨 | built; not generated this cycle |
+| HTML / PDF / OSCP reports | ✅ live | generated from sample findings; **PDF via headless Edge** confirmed; executive template filters to Critical/High — 2026-09-12 |
 | GPU detection/selection | 🧪 | detector unit-tested (CUDA/OpenCL/nvidia-smi parse); **not run against a real hashcat crack** |
 | Launch / GUI | 🖥 | OSINT tab + Kali Toolkit tab render + handlers fire |
 | Installer (Inno, per-user) | ✅ | builds + installs; anvil icon embedding verified |
