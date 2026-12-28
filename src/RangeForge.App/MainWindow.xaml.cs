@@ -522,6 +522,7 @@ public partial class MainWindow : Window
         SqlPassBox.Password = _cfg.SqlPassword;
         RemoteRootBox.Text = _cfg.RemotePluginRoot;
         UpdateSourceBox.Text = _cfg.UpdateSource;
+        UpdateDefaultHint.Text = $"Default when blank: {Updater.DefaultManifestUrl}  (current version: {Updater.CurrentVersion})";
         RefreshHostsGrid();
         PopulateExecutorCombo();
         OsintNumverifyBox.Text = _cfg.OsintKeys.GetValueOrDefault("numverify", "");

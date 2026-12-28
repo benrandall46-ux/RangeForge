@@ -3,7 +3,11 @@
 ; stay writable without admin rights.
 
 #define AppName "RangeForge"
-#define AppVer "1.5.1"
+; AppVer comes from build\publish.ps1 via /DAppVer=$Version (single source of truth:
+; Directory.Build.props at the repo root). The fallback keeps a bare ISCC run working.
+#ifndef AppVer
+  #define AppVer "1.5.1"
+#endif
 #define AppExe "RangeForge.App.exe"
 #define SrcApp "..\dist\app"
 

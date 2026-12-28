@@ -611,8 +611,9 @@
                         </Grid>
 
                         <TextBlock Text="Updates" FontSize="15" FontWeight="Bold" Margin="0,22,0,8"/>
-                        <TextBlock Text="Update manifest URL or file/UNC path (JSON: version/url/notes)"/>
+                        <TextBlock Text="Update manifest URL or file/UNC path (JSON: version/url/notes). Blank = use the built-in GitHub manifest."/>
                         <TextBox x:Name="UpdateSourceBox"/>
+                        <TextBlock x:Name="UpdateDefaultHint" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,2,0,0" TextWrapping="Wrap"/>
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                             <Button Content="Check for updates" Click="CheckUpdate_Click" Background="#34404F"/>
                             <TextBlock x:Name="UpdateStatus" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>

@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Single source of truth for RangeForge's version. Bump this and:
+      - every assembly's AssemblyVersion/FileVersion/ProductVersion picks it up,
+      - installer\rangeforge.iss reads it via /DAppVer=$Version (build\publish.ps1),
+      - Updater.cs reads it at runtime through AssemblyName.Version,
+      - build\publish.ps1 cuts a GitHub release tagged v$Version that
+        the in-app updater (Settings > Check for updates) pulls.
+    Keep it major.minor.patch (three parts, no suffix) so .NET and Inno are both happy.
+  -->
+  <PropertyGroup>
+    <Version>1.5.1</Version>
+    <AssemblyVersion>1.5.1.0</AssemblyVersion>
+    <FileVersion>1.5.1.0</FileVersion>
+    <InformationalVersion>1.5.1</InformationalVersion>
+  </PropertyGroup>
+</Project>
