@@ -34,7 +34,7 @@
 param(
     [string]$Configuration = "Release",
     [string]$RepoSlug      = "benrandall46-ux/RangeForge",   # must match Updater.DefaultManifestUrl
-    [string]$Branch        = "main",
+    [string]$Branch        = "",   # blank = auto-detect the current branch (git rev-parse)
     [switch]$Force,
     [switch]$Release
 )
@@ -187,6 +187,7 @@ Set-Content -Path $latestPath -Value $latest -Encoding utf8
 Write-Host "Updated latest.json -> $Version." -ForegroundColor Green
 
 # Commit + push latest.json so raw.githubusercontent.com/.../latest.json serves the new version.
+if (-not $Branch) { $Branch = (git -C $repo rev-parse --abbrev-ref HEAD).Trim() }
 git -C $repo add latest.json
 git -C $repo commit -m "Release $Version" | Out-Null
 git -C $repo push origin $Branch
