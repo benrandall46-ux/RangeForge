@@ -1,6 +1,6 @@
-{
-  "version": "1.5.1",
-  "url": "https://github.com/benrandall46-ux/RangeForge/releases/download/v1.5.1/RangeForge-Setup-1.5.1.exe",
-  "sha256": "",
-  "notes": "Initial GitHub release. In-app updater now self-updates from this repo."
+﻿{
+    "version":  "1.5.1",
+    "url":  "https://github.com/benrandall46-ux/RangeForge/releases/download/v1.5.1/RangeForge-Setup-1.5.1.exe",
+    "sha256":  "e0cb20ef5f3cc6c74eb05e7753b1f82255ac0e0cdf35d77c180492c8537b774b",
+    "notes":  "- In-app updater now reads its version from Directory.Build.props (was pinned to 1.1.7)\n  and defaults to `latest.json` on this repo if Settings \u003e Update manifest URL is blank.\n- `build\\publish.ps1` publishes to GitHub releases and updates latest.json in one step."
 }
