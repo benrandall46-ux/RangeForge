@@ -4,6 +4,13 @@ All notable changes to RangeForge. Versions follow [SemVer](https://semver.org/)
 `build\publish.ps1 -Release` reads this file: the section under `## <version>`
 becomes that version's GitHub release notes, so add a section before every release.
 
+## 1.5.2
+
+- Installer: optional Bitdefender exclusion task. Detects Bitdefender, copies the install
+  path to the clipboard, opens the console, and shows step-by-step instructions
+  (Bitdefender blocks third-party exclusions, so this is the supported guided flow).
+- Start-menu shortcut "RangeForge - Add Bitdefender Exclusion" to run the helper later.
+
 ## 1.5.1
 
 - In-app updater now reads its version from Directory.Build.props (was pinned to 1.1.7)
