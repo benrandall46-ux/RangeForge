@@ -481,7 +481,7 @@
             <!-- ============ SETTINGS ============ -->
             <TabItem Header="Settings">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="16" MaxWidth="520" HorizontalAlignment="Left">
+                    <StackPanel Margin="16" HorizontalAlignment="Stretch">
                         <TextBlock Text="SQL Server" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
                         <TextBlock Text="Server"/><TextBox x:Name="SqlServerBox"/>
                         <TextBlock Text="Database" Margin="0,6,0,0"/><TextBox x:Name="SqlDbBox"/>

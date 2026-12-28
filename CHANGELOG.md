@@ -4,6 +4,10 @@ All notable changes to RangeForge. Versions follow [SemVer](https://semver.org/)
 `build\publish.ps1 -Release` reads this file: the section under `## <version>`
 becomes that version's GitHub release notes, so add a section before every release.
 
+## 1.5.3
+
+- Settings tab now spans the full window instead of being capped at 520px.
+
 ## 1.5.2
 
 - Installer: optional Bitdefender exclusion task. Detects Bitdefender, copies the install
