@@ -1,6 +1,6 @@
 ﻿{
-    "version":  "1.5.2",
-    "url":  "https://github.com/benrandall46-ux/RangeForge/releases/download/v1.5.2/RangeForge-Setup-1.5.2.exe",
-    "sha256":  "8401e4b208fd9a354d09c5fcea1d9d327fc2e7d8a036152089dd00d58bfa7752",
-    "notes":  "- Installer: optional Bitdefender exclusion task. Detects Bitdefender, copies the install\n  path to the clipboard, opens the console, and shows step-by-step instructions\n  (Bitdefender blocks third-party exclusions, so this is the supported guided flow).\n- Start-menu shortcut \"RangeForge - Add Bitdefender Exclusion\" to run the helper later."
+    "version":  "1.5.3",
+    "url":  "https://github.com/benrandall46-ux/RangeForge/releases/download/v1.5.3/RangeForge-Setup-1.5.3.exe",
+    "sha256":  "aeb3ed511ee2bacbf3ef6e50bd9454fb3bf54d370a9bc9dfffb28b67466989b0",
+    "notes":  "- Settings tab now spans the full window instead of being capped at 520px."
 }
